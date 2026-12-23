@@ -1,0 +1,11 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+build/
+dist/
+# real logs and reports stay local
+/logs/
+/my_logs/
+/report.html
+/*.json

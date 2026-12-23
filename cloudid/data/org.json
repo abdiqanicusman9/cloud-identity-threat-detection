@@ -1,0 +1,6 @@
+{
+  "aws_account": "111122223333",
+  "service_identities": ["ci-deployer", "backup-runner", "analytics-etl", "billing-sync", "log-shipper"],
+  "aliases": {},
+  "sensitive_resources": ["*payroll*", "*customer-exports*", "*vaults/kv-finance*", "*vaults/kv-prod*", "*secret:prod/*"]
+}

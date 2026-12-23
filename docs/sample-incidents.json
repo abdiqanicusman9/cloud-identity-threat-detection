@@ -1,0 +1,893 @@
+{
+  "events": 7559,
+  "incidents": [
+    {
+      "id": "INC-001",
+      "score": 96,
+      "severity": "critical",
+      "title": "Administrator privilege granted, with audit logging disabled",
+      "identities": [
+        "ci-deployer",
+        "backup-admin"
+      ],
+      "attacker_ips": [
+        "192.0.2.24"
+      ],
+      "start": "2026-11-17T18:10:27+00:00",
+      "end": "2026-11-17T19:05:31+00:00",
+      "alerts": [
+        {
+          "rule": "CID-302",
+          "title": "Spike in denied API calls",
+          "severity": "medium",
+          "identity": "ci-deployer",
+          "time": "2026-11-17T18:10:27+00:00",
+          "summary": "9 API calls denied",
+          "tactic": "Discovery",
+          "techniques": [
+            "T1580"
+          ],
+          "event_ids": [
+            "46d15b99-007485",
+            "1c539fc6-007486",
+            "3e52f320-007487",
+            "c937aadd-007488",
+            "668e86be-007489",
+            "e234b25b-007491",
+            "7e27c169-007492",
+            "3138bed0-007494",
+            "c7d2bcdc-007495"
+          ]
+        },
+        {
+          "rule": "CID-401",
+          "title": "Service account used from a new network",
+          "severity": "high",
+          "identity": "ci-deployer",
+          "time": "2026-11-17T18:11:09+00:00",
+          "summary": "First use from VPS provider Warsaw (192.0.2.24)",
+          "tactic": "Initial Access",
+          "techniques": [
+            "T1078.004",
+            "T1552"
+          ],
+          "event_ids": [
+            "b1834989-007490",
+            "90e248f1-007493",
+            "5d3020ca-007496",
+            "af6d54f4-007497",
+            "3a503ab1-007498",
+            "1da5b4a8-007499"
+          ]
+        },
+        {
+          "rule": "CID-301",
+          "title": "Burst of unfamiliar discovery calls",
+          "severity": "medium",
+          "identity": "ci-deployer",
+          "time": "2026-11-17T18:11:09+00:00",
+          "summary": "11 read calls this identity never used before, within 15 minutes",
+          "tactic": "Discovery",
+          "techniques": [
+            "T1580",
+            "T1087.004",
+            "T1526"
+          ],
+          "event_ids": [
+            "46d15b99-007485",
+            "1c539fc6-007486",
+            "3e52f320-007487",
+            "c937aadd-007488",
+            "668e86be-007489",
+            "b1834989-007490",
+            "e234b25b-007491",
+            "7e27c169-007492",
+            "90e248f1-007493",
+            "3138bed0-007494",
+            "c7d2bcdc-007495"
+          ]
+        },
+        {
+          "rule": "CID-402",
+          "title": "Service account doing identity administration",
+          "severity": "high",
+          "identity": "ci-deployer",
+          "time": "2026-11-17T18:16:48+00:00",
+          "summary": "First use of iam:CreateUser",
+          "tactic": "Privilege Escalation",
+          "techniques": [
+            "T1078.004",
+            "T1098"
+          ],
+          "event_ids": [
+            "af6d54f4-007497",
+            "3a503ab1-007498",
+            "1da5b4a8-007499"
+          ]
+        },
+        {
+          "rule": "CID-204",
+          "title": "New account created by an unusual identity",
+          "severity": "medium",
+          "identity": "ci-deployer",
+          "time": "2026-11-17T18:16:48+00:00",
+          "summary": "Account backup-admin created",
+          "tactic": "Persistence",
+          "techniques": [
+            "T1136.003"
+          ],
+          "event_ids": [
+            "af6d54f4-007497"
+          ]
+        },
+        {
+          "rule": "CID-201",
+          "title": "Administrator privilege granted",
+          "severity": "critical",
+          "identity": "ci-deployer",
+          "time": "2026-11-17T18:19:55+00:00",
+          "summary": "AdministratorAccess given to backup-admin",
+          "tactic": "Privilege Escalation",
+          "techniques": [
+            "T1098.003"
+          ],
+          "event_ids": [
+            "3a503ab1-007498"
+          ]
+        },
+        {
+          "rule": "CID-203",
+          "title": "Credentials added to another identity",
+          "severity": "high",
+          "identity": "ci-deployer",
+          "time": "2026-11-17T18:20:26+00:00",
+          "summary": "New credential added to backup-admin",
+          "tactic": "Persistence",
+          "techniques": [
+            "T1098.001"
+          ],
+          "event_ids": [
+            "1da5b4a8-007499"
+          ]
+        },
+        {
+          "rule": "CID-304",
+          "title": "Audit logging disabled",
+          "severity": "critical",
+          "identity": "backup-admin",
+          "time": "2026-11-17T19:02:34+00:00",
+          "summary": "cloudtrail:StopLogging on org-trail",
+          "tactic": "Defense Evasion",
+          "techniques": [
+            "T1562.008"
+          ],
+          "event_ids": [
+            "bc020505-007500"
+          ]
+        },
+        {
+          "rule": "CID-303",
+          "title": "Resources started in a region never used",
+          "severity": "high",
+          "identity": "backup-admin",
+          "time": "2026-11-17T19:05:31+00:00",
+          "summary": "p4d.24xlarge started in sa-east-1",
+          "tactic": "Defense Evasion",
+          "techniques": [
+            "T1535",
+            "T1496"
+          ],
+          "event_ids": [
+            "281a592c-007501"
+          ]
+        }
+      ],
+      "containment": [
+        {
+          "step": "Disable the account created during the incident: backup-admin",
+          "command": "aws iam list-access-keys --user-name backup-admin   # then update-access-key --status Inactive for each"
+        },
+        {
+          "step": "Rotate the credentials of service account ci-deployer",
+          "command": "aws iam update-access-key --user-name ci-deployer --access-key-id <key> --status Inactive"
+        },
+        {
+          "step": "Delete the credential that was added to another identity",
+          "command": "aws iam delete-access-key --user-name <user> --access-key-id <key id>"
+        },
+        {
+          "step": "Turn audit logging back on",
+          "command": "aws cloudtrail start-logging --name <trail>"
+        },
+        {
+          "step": "Stop instances started in unused regions",
+          "command": "aws ec2 terminate-instances --region <region> --instance-ids <ids>   # snapshot the disks first"
+        },
+        {
+          "step": "Block and hunt for 192.0.2.24",
+          "command": "search every log source for these addresses over the last 90 days"
+        }
+      ]
+    },
+    {
+      "id": "INC-002",
+      "score": 93,
+      "severity": "critical",
+      "title": "Session token used from a second environment, with activity from a new country",
+      "identities": [
+        "grace.hill",
+        "analytics-etl"
+      ],
+      "attacker_ips": [
+        "192.0.2.26"
+      ],
+      "start": "2026-11-25T13:36:23+00:00",
+      "end": "2026-11-25T14:21:05+00:00",
+      "alerts": [
+        {
+          "rule": "CID-105",
+          "title": "Session token used from a second environment",
+          "severity": "critical",
+          "identity": "grace.hill",
+          "time": "2026-11-25T13:36:23+00:00",
+          "summary": "One session: Edge/Windows in London, then Firefox/Linux in Warsaw",
+          "tactic": "Credential Access",
+          "techniques": [
+            "T1550.004",
+            "T1539"
+          ],
+          "event_ids": [
+            "71b74794-006393",
+            "0f96648b-007463",
+            "d62e541b-007469"
+          ]
+        },
+        {
+          "rule": "CID-102",
+          "title": "Activity from a new country",
+          "severity": "high",
+          "identity": "grace.hill",
+          "time": "2026-11-25T13:36:23+00:00",
+          "summary": "First activity from Warsaw, PL, through a hosting provider (VPS provider Warsaw)",
+          "tactic": "Initial Access",
+          "techniques": [
+            "T1078.004"
+          ],
+          "event_ids": [
+            "0f96648b-007463",
+            "2b74ae00-007464",
+            "c3fc3e13-007465",
+            "64ba37b1-007466",
+            "2c334bdc-007467",
+            "ef886053-007468",
+            "d62e541b-007469"
+          ]
+        },
+        {
+          "rule": "CID-501",
+          "title": "First access to a sensitive resource",
+          "severity": "high",
+          "identity": "grace.hill",
+          "time": "2026-11-25T13:39:54+00:00",
+          "summary": "First access to kv-prod",
+          "tactic": "Credential Access",
+          "techniques": [
+            "T1555.006",
+            "T1530"
+          ],
+          "event_ids": [
+            "2b74ae00-007464",
+            "c3fc3e13-007465",
+            "64ba37b1-007466",
+            "2c334bdc-007467",
+            "ef886053-007468"
+          ]
+        },
+        {
+          "rule": "CID-203",
+          "title": "Credentials added to another identity",
+          "severity": "high",
+          "identity": "grace.hill",
+          "time": "2026-11-25T14:00:34+00:00",
+          "summary": "New credential added to analytics-etl",
+          "tactic": "Persistence",
+          "techniques": [
+            "T1098.001"
+          ],
+          "event_ids": [
+            "d62e541b-007469"
+          ]
+        },
+        {
+          "rule": "CID-401",
+          "title": "Service account used from a new network",
+          "severity": "high",
+          "identity": "analytics-etl",
+          "time": "2026-11-25T14:18:28+00:00",
+          "summary": "First use from VPS provider Warsaw (192.0.2.26)",
+          "tactic": "Initial Access",
+          "techniques": [
+            "T1078.004",
+            "T1552"
+          ],
+          "event_ids": [
+            "f0101125-007470",
+            "e619ae7f-007471",
+            "eaeb8475-007472",
+            "6375d705-007473",
+            "3ea60ae8-007474",
+            "6837ed6c-007475",
+            "46785212-007476"
+          ]
+        }
+      ],
+      "containment": [
+        {
+          "step": "Revoke every session of grace.hill, then reset the password",
+          "command": "Revoke-MgUserSignInSession -UserId grace.hill@<tenant>"
+        },
+        {
+          "step": "Rotate the credentials of service account analytics-etl",
+          "command": "az ad app credential list --id <app id of analytics-etl>   # delete unknown keys"
+        },
+        {
+          "step": "Delete the credential that was added to another identity",
+          "command": "az ad app credential delete --id <app id> --key-id <key id>"
+        },
+        {
+          "step": "Rotate the secrets that were read: db-main, smtp, sp-analytics, stripe-key, vpn-psk",
+          "command": "az keyvault secret set --vault-name <vault> --name <secret> --value <new value>"
+        },
+        {
+          "step": "Block and hunt for 192.0.2.26",
+          "command": "search every log source for these addresses over the last 90 days"
+        }
+      ]
+    },
+    {
+      "id": "INC-003",
+      "score": 92,
+      "severity": "critical",
+      "title": "Repeated MFA prompts, with administrator privilege granted",
+      "identities": [
+        "omar.haddad",
+        "m365.admin"
+      ],
+      "attacker_ips": [
+        "192.0.2.59"
+      ],
+      "start": "2026-11-27T04:10:21+00:00",
+      "end": "2026-11-27T04:26:36+00:00",
+      "alerts": [
+        {
+          "rule": "CID-104",
+          "title": "Repeated MFA prompts",
+          "severity": "critical",
+          "identity": "omar.haddad",
+          "time": "2026-11-27T04:10:21+00:00",
+          "summary": "Sign-in approved after 5 refused MFA prompts",
+          "tactic": "Credential Access",
+          "techniques": [
+            "T1621"
+          ],
+          "event_ids": [
+            "27a21529-007502",
+            "b35de19a-007503",
+            "afeafd73-007504",
+            "e36ff98e-007505",
+            "e9da200c-007506",
+            "d2251ee6-007507"
+          ]
+        },
+        {
+          "rule": "CID-101",
+          "title": "Impossible travel",
+          "severity": "medium",
+          "identity": "omar.haddad",
+          "time": "2026-11-27T04:12:21+00:00",
+          "summary": "Kuala Lumpur to Chicago (14,921 km) in 5 minutes",
+          "tactic": "Initial Access",
+          "techniques": [
+            "T1078.004"
+          ],
+          "event_ids": [
+            "542d6656-006891",
+            "d2251ee6-007507",
+            "54016825-006892",
+            "523df888-006893",
+            "89ece109-007508",
+            "32798dcb-007509",
+            "876e6109-006894"
+          ]
+        },
+        {
+          "rule": "CID-102",
+          "title": "Activity from a new country",
+          "severity": "high",
+          "identity": "omar.haddad",
+          "time": "2026-11-27T04:12:21+00:00",
+          "summary": "First activity from Chicago, US, through a hosting provider (VPS provider Chicago)",
+          "tactic": "Initial Access",
+          "techniques": [
+            "T1078.004"
+          ],
+          "event_ids": [
+            "d2251ee6-007507",
+            "89ece109-007508",
+            "32798dcb-007509"
+          ]
+        },
+        {
+          "rule": "CID-204",
+          "title": "New account created by an unusual identity",
+          "severity": "medium",
+          "identity": "omar.haddad",
+          "time": "2026-11-27T04:23:16+00:00",
+          "summary": "Account m365.admin created",
+          "tactic": "Persistence",
+          "techniques": [
+            "T1136.003"
+          ],
+          "event_ids": [
+            "89ece109-007508"
+          ]
+        },
+        {
+          "rule": "CID-201",
+          "title": "Administrator privilege granted",
+          "severity": "critical",
+          "identity": "omar.haddad",
+          "time": "2026-11-27T04:25:45+00:00",
+          "summary": "Global Administrator given to m365.admin",
+          "tactic": "Privilege Escalation",
+          "techniques": [
+            "T1098.003"
+          ],
+          "event_ids": [
+            "32798dcb-007509"
+          ]
+        }
+      ],
+      "containment": [
+        {
+          "step": "Disable the account created during the incident: m365.admin",
+          "command": "az ad user update --id m365.admin@<tenant> --account-enabled false"
+        },
+        {
+          "step": "Revoke every session of omar.haddad, then reset the password",
+          "command": "Revoke-MgUserSignInSession -UserId omar.haddad@<tenant>"
+        },
+        {
+          "step": "Block and hunt for 192.0.2.59",
+          "command": "search every log source for these addresses over the last 90 days"
+        }
+      ]
+    },
+    {
+      "id": "INC-004",
+      "score": 83,
+      "severity": "critical",
+      "title": "Password spraying, with activity from a new country",
+      "identities": [
+        "daniel.wong"
+      ],
+      "attacker_ips": [
+        "192.0.2.53"
+      ],
+      "start": "2026-11-26T02:08:56+00:00",
+      "end": "2026-11-26T03:12:34+00:00",
+      "alerts": [
+        {
+          "rule": "CID-103",
+          "title": "Password spraying",
+          "severity": "medium",
+          "identity": "ip:192.0.2.53",
+          "time": "2026-11-26T02:08:56+00:00",
+          "summary": "6 accounts tried from 192.0.2.53",
+          "tactic": "Credential Access",
+          "techniques": [
+            "T1110.003"
+          ],
+          "event_ids": [
+            "de1bad96-007477",
+            "28b0a555-007478",
+            "7089b60f-007479",
+            "2972501f-007480",
+            "12df8d63-007481",
+            "384a3939-007482"
+          ]
+        },
+        {
+          "rule": "CID-103",
+          "title": "Password spraying",
+          "severity": "critical",
+          "identity": "daniel.wong",
+          "time": "2026-11-26T02:12:16+00:00",
+          "summary": "Sign-in succeeded from 192.0.2.53, which was spraying passwords",
+          "tactic": "Credential Access",
+          "techniques": [
+            "T1110.003"
+          ],
+          "event_ids": [
+            "c28bdc56-007483"
+          ]
+        },
+        {
+          "rule": "CID-101",
+          "title": "Impossible travel",
+          "severity": "medium",
+          "identity": "daniel.wong",
+          "time": "2026-11-26T02:12:16+00:00",
+          "summary": "Kuala Lumpur to Chicago (14,921 km) in 5 minutes",
+          "tactic": "Initial Access",
+          "techniques": [
+            "T1078.004"
+          ],
+          "event_ids": [
+            "f65d1983-006674",
+            "c28bdc56-007483",
+            "661b367b-006675",
+            "4bb56ef0-006673",
+            "0dcd91b2-007484",
+            "039d0fbb-006676"
+          ]
+        },
+        {
+          "rule": "CID-102",
+          "title": "Activity from a new country",
+          "severity": "high",
+          "identity": "daniel.wong",
+          "time": "2026-11-26T02:12:16+00:00",
+          "summary": "First activity from Chicago, US, through a hosting provider (VPS provider Chicago)",
+          "tactic": "Initial Access",
+          "techniques": [
+            "T1078.004"
+          ],
+          "event_ids": [
+            "c28bdc56-007483",
+            "0dcd91b2-007484"
+          ]
+        },
+        {
+          "rule": "CID-205",
+          "title": "Application granted access to company data",
+          "severity": "high",
+          "identity": "daniel.wong",
+          "time": "2026-11-26T02:45:04+00:00",
+          "summary": "'PDF Sync Helper' may now use: Mail.Read Files.Read.All offline_access",
+          "tactic": "Persistence",
+          "techniques": [
+            "T1528"
+          ],
+          "event_ids": [
+            "0dcd91b2-007484"
+          ]
+        }
+      ],
+      "containment": [
+        {
+          "step": "Revoke every session of daniel.wong, then reset the password",
+          "command": "Revoke-MgUserSignInSession -UserId daniel.wong@<tenant>"
+        },
+        {
+          "step": "Remove the application's consent grant",
+          "command": "Remove-MgOauth2PermissionGrant -OAuth2PermissionGrantId <grant id>"
+        },
+        {
+          "step": "Block and hunt for 192.0.2.53",
+          "command": "search every log source for these addresses over the last 90 days"
+        }
+      ]
+    },
+    {
+      "id": "INC-005",
+      "score": 74,
+      "severity": "high",
+      "title": "Data shared outside the organisation, with activity from a new country",
+      "identities": [
+        "mei.tan"
+      ],
+      "attacker_ips": [
+        "192.0.2.51"
+      ],
+      "start": "2026-11-19T06:42:12+00:00",
+      "end": "2026-11-19T10:31:26+00:00",
+      "alerts": [
+        {
+          "rule": "CID-101",
+          "title": "Impossible travel",
+          "severity": "medium",
+          "identity": "mei.tan",
+          "time": "2026-11-19T06:42:12+00:00",
+          "summary": "George Town to Chicago (14,695 km) in 61 minutes",
+          "tactic": "Initial Access",
+          "techniques": [
+            "T1078.004"
+          ],
+          "event_ids": [
+            "89c13f85-004768",
+            "38f22fe1-007553"
+          ]
+        },
+        {
+          "rule": "CID-102",
+          "title": "Activity from a new country",
+          "severity": "high",
+          "identity": "mei.tan",
+          "time": "2026-11-19T06:42:12+00:00",
+          "summary": "First activity from Chicago, US, through a hosting provider (VPS provider Chicago)",
+          "tactic": "Initial Access",
+          "techniques": [
+            "T1078.004"
+          ],
+          "event_ids": [
+            "38f22fe1-007553",
+            "cbbe6d82-007554",
+            "16264c50-007555",
+            "73df5c5a-007556",
+            "f7cf3c38-007557"
+          ]
+        },
+        {
+          "rule": "CID-503",
+          "title": "Data shared outside the organisation",
+          "severity": "critical",
+          "identity": "mei.tan",
+          "time": "2026-11-19T07:03:11+00:00",
+          "summary": "customers-prod opened to outside account 999988887777",
+          "tactic": "Exfiltration",
+          "techniques": [
+            "T1537"
+          ],
+          "event_ids": [
+            "f7cf3c38-007557"
+          ]
+        },
+        {
+          "rule": "CID-101",
+          "title": "Impossible travel",
+          "severity": "medium",
+          "identity": "mei.tan",
+          "time": "2026-11-19T10:31:26+00:00",
+          "summary": "Chicago to Kuala Lumpur (14,921 km) in 208 minutes",
+          "tactic": "Initial Access",
+          "techniques": [
+            "T1078.004"
+          ],
+          "event_ids": [
+            "f7cf3c38-007557",
+            "5a79ab8b-004726"
+          ]
+        }
+      ],
+      "containment": [
+        {
+          "step": "Block mei.tan in AWS while you investigate",
+          "command": "aws iam attach-user-policy --user-name mei.tan --policy-arn arn:aws:iam::aws:policy/AWSDenyAll"
+        },
+        {
+          "step": "Revoke every session of mei.tan, then reset the password",
+          "command": "Revoke-MgUserSignInSession -UserId mei.tan@<tenant>"
+        },
+        {
+          "step": "Remove the external share",
+          "command": "aws rds modify-db-snapshot-attribute --db-snapshot-identifier <snapshot> --attribute-name restore --values-to-remove <account>"
+        },
+        {
+          "step": "Block and hunt for 192.0.2.51",
+          "command": "search every log source for these addresses over the last 90 days"
+        }
+      ]
+    }
+  ],
+  "review": [
+    {
+      "rule": "CID-502",
+      "title": "Unusual volume of sensitive data access",
+      "severity": "high",
+      "identity": "farah.aziz",
+      "time": "2026-11-18T05:05:19+00:00",
+      "summary": "44 sensitive objects read in one day; the busiest day before was 7",
+      "tactic": "Collection",
+      "techniques": [
+        "T1530"
+      ],
+      "event_ids": [
+        "18732651-004484",
+        "888c0ca4-004485",
+        "453ecf50-007511",
+        "dd032586-007512",
+        "5348170e-007513",
+        "4eda3c42-007514",
+        "32086682-007515",
+        "4476179e-007516",
+        "a16b86a8-007517",
+        "863c4544-007518",
+        "b3af9646-007519",
+        "76979d8b-007520",
+        "346ebb22-007521",
+        "9f291e78-007522",
+        "e371b2b8-007523",
+        "2f8c43b0-007524",
+        "ac177b9c-007525",
+        "5ff446a6-007526",
+        "d87244a7-007527",
+        "4a260e15-007528",
+        "d0ba29a9-007529",
+        "4dee732c-007530",
+        "11ce3ca3-007531",
+        "6d9709b5-007532",
+        "67f150ab-007533",
+        "563fe7a7-007534",
+        "2c72c585-007535",
+        "29f95e81-007536",
+        "d2fa26da-007537",
+        "1a28004b-007538",
+        "2ed01aab-007539",
+        "11101ccf-007540",
+        "0b1ea963-007541",
+        "1d61ca1d-007542",
+        "990af1d6-007543",
+        "82fb9e83-007544",
+        "3a8ed3a6-007545",
+        "5ed6fbd8-007546",
+        "70d8264a-007547",
+        "7e987a25-007548",
+        "88ba1e25-007549",
+        "87149d78-007550",
+        "c71dab2a-007551",
+        "88e5bdc3-007552"
+      ]
+    },
+    {
+      "rule": "CID-102",
+      "title": "Activity from a new country",
+      "severity": "high",
+      "identity": "ben.clarke",
+      "time": "2026-11-24T12:30:00+00:00",
+      "summary": "First activity from Stockholm, SE, through a hosting provider (Consumer VPN Stockholm)",
+      "tactic": "Initial Access",
+      "techniques": [
+        "T1078.004"
+      ],
+      "event_ids": [
+        "267be4c8-005974"
+      ]
+    },
+    {
+      "rule": "CID-102",
+      "title": "Activity from a new country",
+      "severity": "medium",
+      "identity": "omar.haddad",
+      "time": "2026-11-18T02:20:17+00:00",
+      "summary": "First activity from New York, US",
+      "tactic": "Initial Access",
+      "techniques": [
+        "T1078.004"
+      ],
+      "event_ids": [
+        "68ebd7bb-004349",
+        "cb753644-004352",
+        "aa7bbcf4-004353",
+        "4c767215-004354",
+        "f80e76a4-004355",
+        "d00926eb-004350",
+        "702aefe1-004356",
+        "b6acbad6-004357",
+        "080626f8-004358",
+        "fe448fb5-004359",
+        "a1b53a07-004360",
+        "f1ef5aee-004361",
+        "1d0da3e4-004362",
+        "c7b45a47-004363",
+        "0985e553-004364",
+        "c21fcaa3-004365",
+        "08dfe43f-004366",
+        "0aa01e86-004367",
+        "fc6ff7cc-004351",
+        "622344d5-004368",
+        "9154c903-004369",
+        "eb417562-004370",
+        "aa39b07f-004371",
+        "39ba99f2-004372",
+        "3c582171-004373",
+        "5ad3fad0-004374",
+        "d1f6fa59-004375",
+        "02258865-004376",
+        "5d262d9b-004377",
+        "4711ebd6-004378",
+        "305b11af-004379",
+        "8be9e34d-004381",
+        "caec6f88-004382",
+        "13739808-004383",
+        "90dc34b6-004384",
+        "01fd5f0b-004385",
+        "6f8b1a0c-004386",
+        "f2cc6e82-004387",
+        "a5bf09a4-004388",
+        "58acd839-004389",
+        "2a5d459e-004390",
+        "ee635380-004391",
+        "498f7548-004392",
+        "527a2e5d-004648",
+        "db58b55c-004651",
+        "a3d3cbb7-004652",
+        "39769f75-004653",
+        "c94277ca-004654",
+        "40c85458-004655",
+        "5c22213a-004649",
+        "9ed81607-004656",
+        "209024fb-004657",
+        "8c67df11-004658",
+        "cde47976-004659",
+        "33a24c7d-004660",
+        "1e941fd6-004661",
+        "c902bbf2-004662",
+        "505794d7-004663",
+        "60ad3ccc-004664",
+        "75d18666-004665",
+        "715ed834-004666",
+        "73fa80ec-004667",
+        "c623e37a-004668",
+        "4e907e58-004669",
+        "a97e309b-004670",
+        "0b53e82a-004650",
+        "8b3b01a5-004671",
+        "6040ed5a-004672",
+        "6c18c7b2-004673",
+        "f6e96a9c-004674",
+        "75e03fbd-004675",
+        "a043b4cf-005020",
+        "864e5c93-005023",
+        "67578f97-005024",
+        "e4bdad9b-005025",
+        "482eab5c-005026",
+        "def87d82-005027",
+        "246f9664-005028",
+        "ecace8a3-005029",
+        "f1cb0281-005030",
+        "d48a8854-005031",
+        "047cf3b3-005032",
+        "f51d1a58-005021",
+        "12055015-005033",
+        "a120d7e6-005034",
+        "50c3b82a-005035",
+        "437d5d10-005022",
+        "ea632994-005036",
+        "fef01f1b-005037",
+        "cb10fbdc-005038",
+        "25f856ff-005039",
+        "7f35477a-005040",
+        "9c782104-005041",
+        "804fe7ae-005042",
+        "91316f68-005043",
+        "9e173fdf-005044",
+        "39ecb041-005045",
+        "045265a6-005046",
+        "87b67641-005047",
+        "f7427634-005048",
+        "2f8c811d-005049",
+        "9932172e-005051",
+        "338e251d-005052",
+        "ce77d1da-005050"
+      ]
+    },
+    {
+      "rule": "CID-401",
+      "title": "Service account used from a new network",
+      "severity": "medium",
+      "identity": "ci-deployer",
+      "time": "2026-11-22T14:00:00+00:00",
+      "summary": "First use from CI runners (new pool) (198.51.100.59)",
+      "tactic": "Initial Access",
+      "techniques": [
+        "T1078.004",
+        "T1552"
+      ],
+      "event_ids": [
+        "f2682081-007461",
+        "c728d631-007462"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cloud-identity-threat-detection"
+version = "0.1.0"
+description = "Behavioural identity threat detection and investigation for AWS CloudTrail, Entra ID and Azure logs"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{name = "Abdikani Osman"}]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+cloudid = "cloudid.cli:main"
+
+[tool.setuptools]
+packages = ["cloudid"]
+
+[tool.setuptools.package-data]
+cloudid = ["data/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
