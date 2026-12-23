@@ -1,31 +1,32 @@
-# Cloud Identity Threat Detection & Investigation
+# cloud-identity-threat-detection
 
-[![tests](https://github.com/abdiqanicusman9/cloud-identity-threat-detection/actions/workflows/tests.yml/badge.svg)](https://github.com/abdiqanicusman9/cloud-identity-threat-detection/actions/workflows/tests.yml)
+![tests](https://github.com/abdiqanicusman9/cloud-identity-threat-detection/actions/workflows/tests.yml/badge.svg)
 
-Attackers who steal a password, session token or access key don't break in, they sign in. Each thing they do next
-is a valid API call by a valid account. This tool learns how each person and service account normally behaves across
-**AWS and Azure**, flags what doesn't fit, and joins the alerts into scored incidents with an attack path and a
-containment plan.
+Someone with a stolen password or access key doesn't break into a cloud account. They sign in, and after that
+everything they do is a valid API call. Rules that look at one event at a time have a hard time with that.
 
-**[Open a sample investigation](https://abdiqanicusman9.github.io/cloud-identity-threat-detection/)**: one simulated
-month, 7,559 events reduced to 5 incidents.
+So this looks at people instead. It reads AWS and Azure logs, learns what each person and service account normally does,
+and flags what doesn't fit. Related alerts are joined into one incident with a score, a timeline and the commands to
+contain it.
 
-![An incident: a leaked CI key is used to create an admin account, disable logging and start GPU servers](docs/img/report.png)
+**Demo:** [report for one simulated month](https://abdiqanicusman9.github.io/cloud-identity-threat-detection/), where
+7,559 events come down to 5 incidents
 
-## What it detects
+![A leaked CI key is used to create an admin account, turn off logging and start GPU servers](docs/img/report.png)
 
-| Problem | How |
-|---|---|
-| Suspicious sign-ins | Impossible travel, new countries, password spraying, MFA fatigue |
-| Stolen tokens | One session appearing on a second device or network, which MFA does not prevent |
-| Privilege escalation | Admin roles granted by someone who doesn't usually do it, known IAM escalation calls |
-| Unusual API activity | Bursts of discovery calls the identity never makes, spikes in denied calls, unused regions |
-| Suspicious service accounts | Automation keys used from a new network, or suddenly managing users and roles |
-| Sensitive data | First access to a vault or bucket, far more reads than usual, snapshots shared outside |
+## What it looks for
 
-## Try it
+- **Sign-ins:** impossible travel, new countries, password spraying, repeated MFA prompts, and a session that suddenly
+  appears on a second device. MFA doesn't stop that last one.
+- **Privileges:** admin roles given out by someone who doesn't normally do it, and IAM calls known to lead to more access.
+- **API activity:** a burst of list and describe calls the account never makes, lots of denied calls, servers started in
+  a region nobody uses, logging turned off.
+- **Service accounts:** a key used from a new network, or automation that starts managing users.
+- **Sensitive data:** first access to a vault or bucket, far more reads than usual, snapshots shared outside.
 
-Python 3.10 or newer, no other dependencies.
+## Running it
+
+Python 3.10 or newer, nothing else to install.
 
 ```bash
 git clone https://github.com/abdiqanicusman9/cloud-identity-threat-detection
@@ -39,7 +40,6 @@ cloudid analyze logs -o report.html
 7,559 events, 32 alerts, 5 incidents, 4 single alerts to review
   INC-001   96  critical  ci-deployer, backup-admin: Administrator privilege granted, with audit logging disabled
   INC-002   93  critical  grace.hill, analytics-etl: Session token used from a second environment, with activity from a new country
-  INC-003   92  critical  omar.haddad, m365.admin: Repeated MFA prompts, with administrator privilege granted
   ...
 ```
 
@@ -56,20 +56,22 @@ flowchart LR
   G --> S[Score] --> R[Report and JSON]
 ```
 
-- **Context decides severity.** An admin attaching a policy from the office is routine. The same call from a VPS, by
-  someone who has never made it, is critical.
-- **One odd thing is not an incident.** Alerts are grouped by kind of evidence. A new country and impossible travel are
-  the same fact seen twice, so together they stay in the review list. A new country plus a first look at the
-  production vault becomes an incident.
-- **Incidents follow the attacker, not the account.** If a stolen CI key creates `backup-admin`, and `backup-admin`
-  turns off logging, that is one case.
-- **Attackers can't train the baseline.** Activity that raised an alert, and anything later from the same address, is
-  never learned as normal.
+The same call can be fine or terrible depending on who makes it. An admin attaching a policy from the office is a normal
+day. A developer who has never done it, doing it from a rented server, is critical.
+
+One strange thing isn't an incident. A new country and impossible travel are really the same fact, so together they only
+reach the review list. A new country plus a first look at the production vault does become an incident.
+
+Incidents follow the attacker from account to account. If a stolen CI key creates `backup-admin`, and `backup-admin`
+turns off logging, you get one case and not two.
+
+Anything that raised an alert, and anything later from the same address, is never learned as normal. Otherwise an
+attacker could just repeat something until it stopped looking odd.
 
 ## How well does it work?
 
-I fixed the thresholds using simulated months 1 to 10, then ran it once on 100 new ones. "Caught" means the attack
-became an incident. "Alert only" means it reached the review list but not an incident.
+The thresholds were set on simulated months 1 to 10, then I ran it once on 100 new ones. "Caught" means the attack
+became an incident. "Alert only" means it got as far as the review list.
 
 | Attack | Caught | Alert only | Median time to first alert |
 |---|---:|---:|---:|
@@ -82,26 +84,26 @@ became an incident. "Alert only" means it reached the review list but not an inc
 | Quiet intruder behind a residential proxy in the victim's own city | 4/100 (4%) | 72 | 111 min |
 | **All attacks** | **582/700 (83%)** | 94 | |
 
-- **99% of incidents were real attacks** (565 of 573).
-- **8 false incidents in 1,400 days.** Every one involved an admin creating a key for someone else while something
-  else was unusual, such as being on a business trip.
+Of the 573 incidents it raised, 565 were real attacks. The 8 false ones all involved an admin making a key for someone
+else while something else was unusual, like being on a business trip.
 
-**Read these numbers with care.** I wrote both the attacks and the detections, so 100% means "catches the attacks I
-thought of", not "catches every attack". Real companies are messier than ten simulated people. The misses teach more:
+Please don't read 100% as "catches everything". The attacks and the detections come from the same project, so it means
+"catches the attacks it was built for", and a real company is messier than ten simulated people.
 
-- **The quiet intruder (4%)** uses a proxy in the victim's own city, copies their browser and does very little. Nothing
-  it does is unusual enough. Catching it needs device identity (is this a managed laptop?), which these logs don't show.
-- **The insider (78%)** is found by volume alone. One kind of evidence isn't an incident by design, so smaller thefts
-  stop at the review list.
+The misses are more interesting:
 
-Run `cloudid evaluate --seeds 1001 --count 100` to repeat it. The simulator includes the innocent cases that usually
-cause false alarms: business trips, company and personal VPNs, new laptops, night work, forgotten passwords, routine
-admin changes, monthly backups and build servers moving region.
+- The quiet intruder uses a proxy in the victim's own city, copies their browser and does very little. Nothing stands
+  out. To catch that you'd need to know whether the laptop is a company one, and these logs don't say.
+- The insider only shows up as a large number of downloads. That's one kind of evidence, so smaller thefts stay on the
+  review list.
 
-## Using your own logs
+`cloudid evaluate --seeds 1001 --count 100` repeats the test. The simulated months also include the harmless things that
+usually set off alarms: business trips, VPNs, new laptops, night work, forgotten passwords and monthly backups.
 
-Put exports in one folder. Each record's format is recognised automatically. Use at least three weeks of logs, because
-the first 14 days are only used for learning (`--baseline-days` changes this).
+## On your own logs
+
+Put the exports in one folder. Formats are detected automatically. You need at least three weeks, because the first 14
+days are only used for learning (`--baseline-days` changes that).
 
 | Source | Export |
 |---|---|
@@ -111,17 +113,15 @@ the first 14 days are only used for learning (`--baseline-days` changes this).
 | Azure Activity | `az monitor activity-log list --offset 30d` |
 | Key Vault | Diagnostic setting, category `AuditEvent` |
 
-Then describe your environment, starting from copies of the files in [`cloudid/data`](cloudid/data):
-
-- `org.json`: service accounts, sensitive resources, and names that differ between clouds.
-- `networks.csv`: your offices, VPN and cloud ranges. CloudTrail has no location, so travel detection on AWS needs
-  IP locations here. Entra sign-ins include their own.
+Then copy the two files in [`cloudid/data`](cloudid/data) and edit them. `org.json` lists your service accounts,
+sensitive resources and people whose names differ between clouds. `networks.csv` lists your offices, VPN and cloud
+ranges. CloudTrail doesn't record locations, so travel detection on AWS depends on that file.
 
 ```bash
 cloudid analyze my_logs --org org.json --networks networks.csv -o report.html --json incidents.json
 ```
 
-Only analyse logs you are authorised to access.
+Only point it at logs you're allowed to look at.
 
 ## Detections
 
@@ -147,19 +147,15 @@ Only analyse logs you are authorised to access.
 | `CID-502` | Unusual volume of sensitive data access | Collection | T1530 |
 | `CID-503` | Data shared outside the organisation | Exfiltration | T1537 |
 
-Every detection has a test for the attack and a test for an innocent look-alike, and the tests fail if either is
-missing. Thresholds are all in `Settings` in [`cloudid/detect.py`](cloudid/detect.py).
+Each one has a test with an attack and a test with something harmless that looks similar. All the thresholds are in
+`Settings` in [`cloudid/detect.py`](cloudid/detect.py).
 
-## Limitations
+## Limits
 
-- **Tested on simulated logs only.** The simulator copies the vendors' record formats, but I have not run
-  it on a real company's logs yet. Expect to tune it.
-- **Batch, not live.** It reads exported files. It does not stream from an event hub.
-- **S3 object reads need CloudTrail data events**, which are off by default. Without them, the data volume detection
-  sees nothing.
-- **An attacker already present during the learning period looks normal.**
+It has only been run on simulated logs. The record formats are copied from AWS and Microsoft, but expect to tune it on
+real ones. It reads exported files, not a live stream. S3 reads only show up if CloudTrail data events are turned on,
+and they're off by default. And if an attacker was already there during the learning period, they'll look normal.
 
-All people, companies and IP addresses in the sample data are invented. The addresses come from ranges reserved for
-documentation.
+The people, companies and IP addresses in the sample data are made up.
 
-MIT licensed. Built by [Abdikani Osman](https://www.linkedin.com/in/abdikani-osman-abdalla-abdalla-98b250342).
+MIT licence. [Abdikani Osman](https://www.linkedin.com/in/abdikani-osman-abdalla-abdalla-98b250342)
